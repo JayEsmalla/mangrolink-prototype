@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#064e41" />
+    <title>MangroLink · Connectivity explorer</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="assets/mark.svg" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#map"><img src="assets/mark.svg" alt="" width="40" height="40" />MangroLink</a>
+      <nav aria-label="Workspace">
+        <a href="#map"><i data-icon="map"></i>Map explorer</a>
+        <a href="#priorities"><i data-icon="list"></i>Priorities</a>
+        <a href="#evidence"><i data-icon="book"></i>Evidence log</a>
+      </nav>
+      <div class="actions">
+        <button class="demo" data-info="demo"><span></span>Demo data<i data-icon="info"></i></button>
+        <button class="outline" id="export" aria-label="Export CSV" title="Export current view as CSV">
+          <i data-icon="download"></i>Export CSV
+        </button>
+      </div>
+    </header>
+    <main>
+      <section id="map" aria-label="Map explorer">
+        <div class="viewport">
+          <svg
+            id="scene"
+            tabindex="0"
+            aria-label="Illustrative canopy map. Use plus and minus to zoom, arrow keys to pan and Home to fit."
+          >
+            <defs>
+              <pattern
+                id="hatch"
+                width="10"
+                height="10"
+                patternTransform="rotate(45)"
+                patternUnits="userSpaceOnUse"
+              >
+                <rect width="10" height="10" fill="#6d2c20" />
+                <rect width="5" height="10" fill="#ff9573" />
+              </pattern>
+            </defs>
+            <g id="world">
+              <image href="assets/estuary.png" width="1536" height="1024" id="photo" />
+              <g id="patches"></g>
+              <g id="zones"></g>
+              <g id="anchors"></g>
+              <text id="gulf" x="1100" y="749" text-anchor="middle" transform="rotate(-24 1100 749)">
+                Davao Gulf
+              </text>
+            </g>
+            <g id="markers"></g>
+          </svg>
+          <div class="tools">
+            <div class="location surface"><i data-icon="pin"></i>Davao del Norte</div>
+            <details class="layers">
+              <summary class="surface"><i data-icon="layers"></i>Layers<i data-icon="down"></i></summary>
+              <div class="surface">
+                <label><input type="checkbox" checked data-layer="photo" />Aerial illustration</label>
+                <label><input type="checkbox" checked data-layer="patches" />Canopy boundaries</label>
+                <label><input type="checkbox" checked data-layer="anchors" />Selected anchors</label>
+                <label><input type="checkbox" checked data-layer="labels" />Connection labels</label>
+              </div>
+            </details>
+          </div>
+          <div class="map-controls">
+            <div class="north" aria-hidden="true">
+              N<svg viewBox="0 0 24 28">
+                <path d="M12 1 2 26 12 21 22 26Z" stroke="white" stroke-width="1.5" fill="#fff" />
+                <path d="M12 4V21L21 25Z" fill="#20362f" />
+              </svg>
+            </div>
+            <div class="surface">
+              <button id="plus" aria-label="Zoom in" title="Zoom in" data-icon="plus"></button>
+              <button id="minus" aria-label="Zoom out" title="Zoom out" data-icon="minus"></button>
+            </div>
+            <button
+              class="surface"
+              id="focus"
+              aria-label="Focus selected connection"
+              title="Focus selected connection"
+              data-icon="focus"
+            ></button>
+            <button
+              class="surface"
+              id="reset"
+              aria-label="Fit all connections"
+              title="Fit all connections"
+              data-icon="fit"
+            ></button>
+          </div>
+          <div class="legend surface" id="riskKey">
+            <b>Annual risk</b>
+            <span><i class="High"></i>High</span><span><i class="Moderate"></i>Moderate</span>
+            <span><i class="Low"></i>Low</span><span><i class="Unknown"></i>Uncertain</span>
+          </div>
+          <div class="legend surface simulation-key" id="lossKey" hidden>
+            <b>Simulation</b><span><i></i>Removed</span> <span id="effect"></span
+            ><button id="restore">Restore</button>
+          </div>
+          <small class="attribution">Synthetic landscape · Illustrative boundaries</small>
+        </div>
+        <aside aria-label="Connection details">
+          <div class="panel-nav">
+            <h1><i data-icon="network"></i>Connection details</h1>
+            <div class="stepper">
+              <button id="prev" data-icon="left" aria-label="Previous connection"></button>
+              <span id="position"></span>
+              <button id="next" data-icon="right" aria-label="Next connection"></button>
+            </div>
+          </div>
+          <div id="inspector"></div>
+        </aside>
+      </section>
+      <section id="priorities" class="page" hidden>
+        <div class="page-title">
+          <div>
+            <h1>Inspection priorities</h1>
+            <p>Compare selection methods across the same five eligible demo connections.</p>
+          </div>
+          <label>Inspection budget<select id="budget" aria-label="Inspection budget"></select></label>
+        </div>
+        <div class="table-box">
+          <div class="table-title">
+            <h2>Ranked connections</h2>
+            <label>Rank by<select id="method" aria-label="Rank by"></select></label>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Connection</th>
+                  <th>Annual risk</th>
+                  <th>Structural impact</th>
+                  <th>Historical loss</th>
+                  <th>Priority index</th>
+                  <th>Inspection</th>
+                </tr>
+              </thead>
+              <tbody id="ranking"></tbody>
+            </table>
+          </div>
+        </div>
+        <h2 class="comparison-heading">
+          Equal-budget comparison
+          <button data-info="priority" aria-label="About ranking" data-icon="info"></button>
+        </h2>
+        <div id="comparison"></div>
+        <p class="note">
+          These are example selections. Verified outcomes are unavailable, so detection performance cannot
+          be compared.
+        </p>
+        <a href="#evidence" class="inline">Review uncertain evidence <i data-icon="right"></i></a>
+      </section>
+      <section id="evidence" class="page" hidden>
+        <div class="page-title">
+          <div>
+            <h1>Evidence log</h1>
+            <p>Illustrative weekly imagery screening for the month before the baseline of 15 Jun 2025.</p>
+          </div>
+          <label
+            >Show<select id="filter" aria-label="Filter evidence">
+              <option value="all">All connections</option>
+              <option value="queue">Verification queue</option>
+              <option value="eligible">Eligible only</option>
+            </select></label
+          >
+        </div>
+        <div class="table-box">
+          <div class="table-title">
+            <h2>May 2025</h2>
+            <div class="key">
+              <span class="clear">Clear</span><span class="partial">Partial</span
+              ><span class="missing">Missing</span>
+            </div>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Connection</th>
+                  <th>04 May</th>
+                  <th>11 May</th>
+                  <th>18 May</th>
+                  <th>25 May</th>
+                  <th>Clear weeks</th>
+                  <th>Baseline quality</th>
+                  <th>Review status</th>
+                </tr>
+              </thead>
+              <tbody id="observations"></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="note">
+          Weekly checks describe visibility. Baseline quality also depends on anchor coverage and
+          alternative paths. All annual outcomes are unknown.
+        </p>
+        <div id="review"></div>
+      </section>
+    </main>
+    <dialog id="dialog" aria-labelledby="topic">
+      <button id="close" data-icon="close" aria-label="Close"></button>
+      <h2 id="topic"></h2>
+      <div id="explanation"></div>
+    </dialog>
+    <script src="model.js"></script>
+    <script src="app.js"></script>
+    <script src="map.js"></script>
+  </body>
+</html>
